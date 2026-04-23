@@ -9,15 +9,12 @@ using OneHandedRumble; // The namespace of your mod class
 [assembly: MelonGame("Buckethead Entertainment", "RUMBLE")]
 [assembly: MelonColor(255, 255, 31, 90)]
 [assembly: MelonAuthorColor(255, 255, 31, 90)]
+[assembly: MelonAdditionalDependencies("UIFramework", "RumbleModdingAPI")]
 
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle(OneHandedRumble.BuildInfo.ModName)]
 [assembly: AssemblyDescription(OneHandedRumble.BuildInfo.Description)]
-[assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany(OneHandedRumble.BuildInfo.Company)]
-[assembly: AssemblyProduct(OneHandedRumble.BuildInfo.ModName)]
 [assembly: AssemblyCopyright("Copyright ©  2024")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
@@ -29,16 +26,3 @@ using OneHandedRumble; // The namespace of your mod class
 
 // The following GUID is for the ID of the typelib if this project is exposed to COM
 [assembly: Guid("621d30a5-8fa1-4d87-9826-92c0149b033e")]
-
-// Version information for an assembly consists of the following four values:
-//
-//      Major Version
-//      Minor Version
-//      Build Number
-//      Revision
-//
-// You can specify all the values or you can default the Build and Revision Numbers
-// by using the '*' as shown below:
-// [assembly: AssemblyVersion("1.0.*")]
-[assembly: AssemblyVersion(OneHandedRumble.BuildInfo.ModVersion)]
-[assembly: AssemblyFileVersion(OneHandedRumble.BuildInfo.ModVersion)]

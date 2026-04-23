@@ -1,15 +1,14 @@
-﻿using MelonLoader;
+﻿using System;
+using System.Collections;
+using HarmonyLib;
+using Il2CppRUMBLE.Players;
+using Il2CppRUMBLE.Players.BootLoader;
+using Il2CppRUMBLE.Players.Subsystems;
+using Il2CppTMPro;
+using MelonLoader;
 using RumbleModdingAPI.RMAPI;
-using RumbleModUI;
 using UnityEngine;
 using UnityEngine.InputSystem.XR;
-using Il2CppRUMBLE.Players.BootLoader;
-using HarmonyLib;
-using System;
-using Il2CppRUMBLE.Players.Subsystems;
-using Il2CppRUMBLE.Players;
-using System.Collections;
-using Il2CppTMPro;
 
 namespace OneHandedRumble
 {
@@ -29,9 +28,10 @@ namespace OneHandedRumble
             MelonLogger.Msg(msg);
         }
 
-        // variables
-        Mod Mod = new Mod();
+        internal const string USER_DATA = "UserData/OneHandedRumble/";
+        internal const string CONFIG_FILE = "config.cfg";
 
+        // variables
         private static bool needInit = false;
         private static bool initialized = false;
         private static bool modInitialized = false;
@@ -52,8 +52,8 @@ namespace OneHandedRumble
 
         private static GameObject realHand;
         private static GameObject virtualHand;
-        private static Il2CppRUMBLE.Input.InputManager.Hand virtualHandId;
-        private static Il2CppRUMBLE.Input.InputManager.Hand realHandId;
+        private static Il2CppRUMBLE.Input.InputManager.Hand virtualHandId = Il2CppRUMBLE.Input.InputManager.Hand.Left;
+        private static Il2CppRUMBLE.Input.InputManager.Hand realHandId = Il2CppRUMBLE.Input.InputManager.Hand.Right;
 
         private static bool isLoader;
         private static bool isGym;
@@ -69,51 +69,6 @@ namespace OneHandedRumble
         private readonly Il2CppRUMBLE.Input.InputManager.Hand LEFT_HAND = Il2CppRUMBLE.Input.InputManager.Hand.Left;
         private readonly Il2CppRUMBLE.Input.InputManager.Hand RIGHT_HAND = Il2CppRUMBLE.Input.InputManager.Hand.Right;
         private readonly string[] side = { "left", "right" };
-
-
-        /**
-         * <summary>
-         * Called when the mod is loaded into the game
-         * </summary>
-         */
-        public override void OnLateInitializeMelon()
-        {
-            UI.instance.UI_Initialized += OnUIInit;
-        }
-
-        /**
-         * <summary>
-         * Specify the different options that will be used in the ModUI settings
-         * </summary>
-         */
-        public void SetUIOptions()
-        {
-            Mod.ModName = BuildInfo.ModName;
-            Mod.ModVersion = BuildInfo.ModVersion;
-            Mod.SetFolder("OneHandedRumble");
-            Mod.AddToList("Left enabled", true, 0, "Enable tracking for the left controller.", new Tags { });
-            Mod.AddToList("Right enabled", true, 0, "Enable tracking for the right controller.", new Tags { });
-            Mod.AddToList("Use Mute on enabled controller", false, 0, "The default action for the primary button is push-to-talk, enable this to switch it with mute." +
-                "The other action is still available on the disabled controller." +
-                "\n\nThis option does nothing when both controllers are enabled.", new Tags { });
-            Mod.AddToList("Use Turn on enabled controller", false, 0, "The default action for the joystick is walk, enable this to switch it with turn." +
-                "The other action is still available on the disabled controller." +
-                "\n\nThis option does nothing when both controllers are enabled.", new Tags { });
-            Mod.AddToList("Keep haptics", false, 0, "Enable haptics on the disabled controller." +
-                "\n\nSet to false if you keep the disabled controller in hand and want it to get all haptic signals.", new Tags { });
-            Mod.GetFromFile();
-        }
-
-        /**
-         * <summary>
-         * Called when the actual ModUI window is initialized
-         * </summary>
-         */
-        public void OnUIInit()
-        {
-            Mod.ModSaved += OnUISaved;
-            UI.instance.AddMod(Mod);
-        }
 
         /**
          * <summary>
@@ -137,9 +92,20 @@ namespace OneHandedRumble
             isLoader = (sceneName == "Loader");
             if (isLoader)
             {
-                SetUIOptions();
                 InitScene();
             }
+        }
+
+        /**
+         * <summary>
+         * Called when the mod is initialized, before any scene is loaded.
+         * Initializes the MelonPreferences and registers the onsave event handler.
+         * </summary>
+         */
+        public override void OnInitializeMelon()
+        {
+            Preferences.PrefInit();
+            UIFramework.UI.RegisterMelon((MelonBase)this, Preferences.InputCategory).OnModSaved += OnUISaved;
         }
 
         /**
@@ -191,12 +157,12 @@ namespace OneHandedRumble
             if (!isMatch)
             {
                 // outside of a match, get the ModUI config
-                newStatus[0] = (bool)Mod.Settings[0].SavedValue;
-                newStatus[1] = (bool)Mod.Settings[1].SavedValue;
+                newStatus[0] = (Preferences.Mode.Value == Modes.Left) || (Preferences.Mode.Value == Modes.Both);
+                newStatus[1] = (Preferences.Mode.Value == Modes.Right) || (Preferences.Mode.Value == Modes.Both);
             }
-            useMute = (bool)Mod.Settings[2].SavedValue;
-            useTurn = (bool)Mod.Settings[3].SavedValue;
-            keepHaptics = (bool)Mod.Settings[4].SavedValue;
+            useMute = (Preferences.PrimaryButtonFunction.Value == PrimaryButtonFunctions.Mute);
+            useTurn = (Preferences.JoystickFunction.Value == JoystickFunctions.Turn);
+            keepHaptics = Preferences.KeepHaptics.Value;
 
             bool needLogging = (!modInitialized) || // if we're at the first mod init
                                 (newStatus[0] != status[0] || newStatus[1] != status[1]); // or the status of the hands changed
@@ -306,7 +272,7 @@ namespace OneHandedRumble
 
         /**
          * <summary>
-         * Called 5à times per second, used for frequent updates
+         * Called 5 times per second, used for frequent updates
          * </summary>
          */
         public override void OnFixedUpdate()
@@ -461,8 +427,16 @@ namespace OneHandedRumble
                 }
                 if (oneHandedMode && virtualHandId == hand)
                 {
-                    // replace the inputs for the virtual hand by the ones from the real hand
-                    __result = __instance.GetHandPresenceInputForHand(realHandId);
+                    Log("PlayerHandPresenceCopy called");
+                        try
+                        {
+                            // replace the inputs for the virtual hand by the ones from the real hand
+                            __result = __instance.GetHandPresenceInputForHand(realHandId);
+                        }
+                        catch (System.Exception)
+                        {
+                            return true;
+                        }
                     return false; // prevent the original method from running
                 }
                 return true;
