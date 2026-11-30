@@ -15,7 +15,7 @@ namespace OneHandedRumble
     public static class BuildInfo
     {
         public const string ModName = "OneHandedRumble";
-        public const string ModVersion = "1.1.0";
+        public const string ModVersion = "1.1.1";
         public const string Description = "Accessibility option that allows playing with only one hand";
         public const string Author = "Kalamart";
         public const string Company = "";
@@ -416,10 +416,10 @@ namespace OneHandedRumble
          * Harmony patch that copies the hand presence for the player controller
          * </summary>
          */
-        [HarmonyPatch(typeof(PlayerHandPresence), "GetHandPresenceInputForHand", new Type[] { typeof(Il2CppRUMBLE.Input.InputManager.Hand) })]
+        [HarmonyPatch(typeof(PlayerHandPresence), nameof(PlayerHandPresence.GetHandPresenceInputForHand))]
         public static class PlayerHandPresenceCopy
         {
-            private static bool Prefix(Il2CppRUMBLE.Input.InputManager.Hand hand, ref PlayerHandPresence __instance, ref PlayerHandPresence.HandPresenceInput __result)
+            private static bool Prefix(Il2CppRUMBLE.Input.InputManager.Hand hand, bool sampledPoseFists, ref PlayerHandPresence __instance, ref PlayerHandPresence.HandPresenceInput __result)
             {
                 if (tracklessMode) // disable hand presence if tracking is disabled completely
                 {
@@ -448,7 +448,7 @@ namespace OneHandedRumble
          * Harmony patch that copies the hand presence on the loader screen
          * </summary>
          */
-        [HarmonyPatch(typeof(BootloaderBridgeSystem), "GetHandPresenceInputForHand", new Type[] { typeof(Il2CppRUMBLE.Input.InputManager.Hand) })]
+        [HarmonyPatch(typeof(BootloaderBridgeSystem), nameof(BootloaderBridgeSystem.GetHandPresenceInputForHand))]
         public static class LoaderHandPresenceCopy
         {
             private static bool Prefix(Il2CppRUMBLE.Input.InputManager.Hand hand, ref BootloaderBridgeSystem __instance, ref PlayerHandPresence.HandPresenceInput __result)
@@ -472,7 +472,7 @@ namespace OneHandedRumble
          * Harmony patch that is called when the local player is initialized
          * </summary>
          */
-        [HarmonyPatch(typeof(PlayerController), "Initialize", new System.Type[] { typeof(Player) })]
+        [HarmonyPatch(typeof(PlayerController), nameof(PlayerController.Initialize))]
         public static class playerspawn
         {
             private static void Postfix(ref PlayerController __instance, ref Player player)
@@ -489,7 +489,7 @@ namespace OneHandedRumble
          * Harmony patch that prevents measurement failure in the loader
          * </summary>
          */
-        [HarmonyPatch(typeof(BootLoaderMeasurementSystem), "OnMeasurementFailed", new Type[] { })]
+        [HarmonyPatch(typeof(BootLoaderMeasurementSystem), nameof(BootLoaderMeasurementSystem.OnMeasurementFailed))]
         public static class CheckOnMeasurementFailed
         {
             private static bool Prefix(ref BootLoaderMeasurementSystem __instance)
@@ -529,7 +529,7 @@ namespace OneHandedRumble
          * Harmony patch that replaces the measurement function outside of the loader scene
          * </summary>
          */
-        [HarmonyPatch(typeof(PlayerScaling), "OnMeasureTimerEnd", new Type[] { })]
+        [HarmonyPatch(typeof(PlayerScaling), nameof(PlayerScaling.OnMeasureTimerEnd))]
         public static class CheckOnMeasureTimerEnd
         {
             private static bool Prefix(ref PlayerScaling __instance)
@@ -555,7 +555,7 @@ namespace OneHandedRumble
          * Harmony patch that disables haptics on the disabled hand when interacting with buttons/switches
          * </summary>
          */
-        [HarmonyPatch(typeof(InteractionHapticsSignal), "Apply", new Type[] { })]
+        [HarmonyPatch(typeof(InteractionHapticsSignal), nameof(InteractionHapticsSignal.Apply))]
         public static class StopApplyInteraction
         {
             private static bool Prefix(ref InteractionHapticsSignal __instance)
@@ -576,7 +576,7 @@ namespace OneHandedRumble
          * Harmony patch that disables haptics on the disabled hand when doing moves and getting hit
          * </summary>
          */
-        [HarmonyPatch(typeof(PlayerHaptics), "AddHapticsSignal", new Type[] { typeof(float), typeof(float), typeof(float) })]
+        [HarmonyPatch(typeof(PlayerHaptics), nameof(PlayerHaptics.AddHapticsSignal))]
         public static class StopAddHapticsSignal
         {
             private static bool Prefix(ref PlayerHaptics __instance, ref float leftIntensity, ref float rightIntensity, float screenShakeIntensity)
