@@ -1,3 +1,7 @@
+# Version 1.1.0
+- Fixed the mod for 0.6
+- Switched to UI Framework
+
 # Version 1.0.2
 - Fixed the mod for 0.5
 

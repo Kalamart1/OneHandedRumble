@@ -15,7 +15,7 @@ namespace OneHandedRumble
     public static class BuildInfo
     {
         public const string ModName = "OneHandedRumble";
-        public const string ModVersion = "1.0.2";
+        public const string ModVersion = "1.1.0";
         public const string Description = "Accessibility option that allows playing with only one hand";
         public const string Author = "Kalamart";
         public const string Company = "";
