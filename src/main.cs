@@ -128,7 +128,7 @@ namespace OneHandedRumble
             }
             else if (isGym)
             {
-                instructions = GameObjects.Gym.TUTORIAL.Statictutorials
+                instructions = GameObjects.Gym.TUTORIAL.Worldtutorials
                     .Measure
                     .MeasureText
                     .GetGameObject()
